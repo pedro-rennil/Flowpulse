@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
+/* Dark mode por classe controlada pelo ThemeProvider (src/components/theme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens semânticos (claro/escuro).
+ * Regra de ouro: componentes só usam as classes geradas daqui
+ * (bg-surface, text-fg, border-border...) — nunca cores soltas.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --muted: #f4f4f5;
+  --sunken: #fafafa;
+  --fg: #18181b;
+  --fg-muted: #3f3f46;
+  --fg-subtle: #71717a;
+  --border: #e4e4e7;
+  /* Borda de controles de form: 4.9:1 sobre superfície clara (WCAG 1.4.11). */
+  --border-input: #71717a;
+  --overlay: rgba(24, 24, 27, 0.55);
 }
 
+.dark {
+  --surface: #09090b;
+  --raised: #18181b;
+  --muted: #18181b;
+  --sunken: #050506;
+  --fg: #fafafa;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #71717a;
+  --border: #27272a;
+  --border-input: #71717a;
+  --overlay: rgba(0, 0, 0, 0.7);
+}
+
+/* Escala da marca (petróleo/teal) — estática nos dois temas. */
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.025em;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 3px 0 rgb(0 0 0 / 0.04);
+  --shadow-popover: 0 10px 24px -8px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.08);
+}
+
+/* Tokens semânticos expostos ao Tailwind + tipografia. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-muted: var(--muted);
+  --color-sunken: var(--sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border: var(--border);
+  --color-border-input: var(--border-input);
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+
+  /* Indicador de foco sempre visível e com contraste ≥ 3:1. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Acessibilidade: respeita preferência de movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Animações utilitárias do design system (entradas de modal/drawer). */
+@layer utilities {
+  @keyframes fp-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fp-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fp-slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fp-slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fp-fade-in 150ms ease-out;
+  }
+
+  .animate-scale-in {
+    animation: fp-scale-in 160ms ease-out;
+  }
+
+  .animate-slide-in-right {
+    animation: fp-slide-in-right 200ms ease-out;
+  }
+
+  .animate-slide-in-left {
+    animation: fp-slide-in-left 200ms ease-out;
+  }
 }
