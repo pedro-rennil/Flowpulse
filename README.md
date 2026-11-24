@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlowPulse
 
-## Getting Started
+Painel operacional e de agendamento para pequenos negócios — barbearias,
+salões e clínicas. Feito para ser **portfólio e boilerplate**: um projeto
+completo, com decisões documentadas (`DECISOES.md`) e um caminho claro para
+trocar o domínio ou plugá-lo num backend real.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router + Cache Components) · React 19 · TypeScript
+strict · Tailwind CSS v4 · Zod · jose (JWT) · Server Actions.
+
+---
+
+## O problema
+
+Negócios pequenos gerenciam agenda por WhatsApp, caderno ou planilha: horários
+se repetem, ninguém sabe o que foi confirmado, o status se perde e a busca por
+cliente é manual. O FlowPulse resolve isso com:
+
+- **Visão geral do dia** — agendamentos, pendências, concluídos e faturamento;
+- **Agenda** — navegação por dia, filtros (data/status/busca) que ficam na URL,
+  criação/edição com validação e conflito de horário, cancelamento com
+  confirmação;
+- **Clientes** — busca tolerante a acentos/caixa, cadastro e edição em drawer;
+- **Controles** — tema claro/escuro sem flash, estados de vazio/erro/carregando
+  em toda tela, acessibilidade (foco, `aria-*`, `prefers-reduced-motion`).
+
+## Demonstração
 
 ```bash
+cp .env.example .env.local   # JWT_SECRET já é válido para dev
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra <http://localhost:3000>. Contas da demo (botão no login preenche
+automaticamente):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Papel | E-mail | Senha | Acesso |
+|---|---|---|---|
+| Administrador | `admin@flowpulse.dev` | `admin12345` | tudo + configurações |
+| Operador | `operador@flowpulse.dev` | `operador123` | agenda e clientes (escrita) |
+| Visualizador | `viewer@flowpulse.dev` | `visualiza123` | somente leitura |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> Credenciais demo — troque em qualquer uso que não seja local.
 
-## Learn More
+### Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento (Turbopack) |
+| `npm run build` | build de produção |
+| `npm run start` | serve o build de produção |
+| `npm run lint` | ESLint (Next 16 não tem mais `next lint`) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Arquitetura
 
-## Deploy on Vercel
+```
+src/
+├─ app/                 rotas (App Router)
+│  ├─ page.tsx          landing — 100% estática, sem leitura de sessão
+│  ├─ (auth)/           login
+│  ├─ (app)/            shell autenticado (sessão atrás de <Suspense>)
+│  └─ proxy.ts          borda: guards de rota + headers + CSP com nonce
+├─ auth/                sessão JWT, scrypt, RBAC (can()), guards
+├─ features/            por domínio: schema Zod, Server Action, componentes
+├─ services/
+│  ├─ ports/            interfaces (AgendamentoRepository, AuthRepository…)
+│  ├─ mock/             adaptadores em memória + seed determinístico
+│  └─ registry.ts       ponto único de escolha das implementações
+├─ types/domain.ts      domínio puro — sem React, sem I/O
+├─ lib/                 core (Result, AppError, env, logger), format, hooks
+├─ components/          design system (ui/, layout/, feedback/, theme/)
+└─ config/              site + navegação (itens filtrados por permissão)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Fluxo de uma mutação:** formulário (cliente, Zod p/ UX) → Server Action
+(guarda de permissão + Zod autoritativo + rate limit quando aplicável) →
+repositório (escopo por unidade, regras de negócio) → `Result<T>` →
+`redirect`/`revalidate` ou estado de erro com mensagem segura.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Camadas de segurança:** `proxy.ts` (guarda grossa + headers) →
+`requireSession`/`requirePermission` (guarda fina perto dos dados) → escopo de
+unidade em toda query (anti-IDOR) → erros públicos sem stack.
+
+Detalhes de cada escolha e seus trade-offs: **[DECISOES.md](./DECISOES.md)**.
+
+---
+
+## Reuso como boilerplate
+
+### Trocar o domínio (ex.: delivery, clínica veterinária)
+
+1. **`src/types/domain.ts`** — reescreva as entidades e o catálogo;
+2. **`src/services/ports/*.ts`** — ajuste as interfaces (leituras/escritas);
+3. **`src/services/mock/`** — novo seed e adaptadores (mesmas assinaturas);
+4. **`src/features/<nova-feature>/`** — schema Zod, actions, componentes;
+5. **`src/app/(app)/<rota>/`** — páginas que usam `requirePermission`;
+6. **`src/auth/rbac.ts`** + **`src/config/nav.ts`** — permissões e menu.
+
+O resto (design system, sessão, guards, proxy, Result, env, logger) não muda.
+
+### Plugar um backend real
+
+1. Crie `src/services/http/agendamento.repository.ts` implementando a **mesma
+   porta** (`AgendamentoRepository`) com `fetch` + Zod na resposta;
+2. Troque o retorno em `src/services/registry.ts`;
+3. Mantenha `server-only`, `Result` e o `RepositoryContext` — as páginas não
+   mudam.
+
+Para persistir sessão em vez de JWT stateless, implemente `AuthRepository`
+com session id no mesmo cookie — `auth/session.ts` é o único ponto a tocar.
+
+### Antes de publicar
+
+- Gere um `JWT_SECRET` novo (comando no `.env.example`);
+- Revise a CSP da landing (§6.2 do `DECISOES.md`);
+- Suba `MOCK_CONFIG.failureRate`/`latencyMs` para demonstrar estados de erro;
+- `npm run build && npm run start` — verifique os headers de segurança.
+
+---
+
+## Segurança (resumo)
+
+- Sessão JWT httpOnly + SameSite + issuer/audience validados; senhas scrypt;
+- RBAC em 3 papéis, verificado no servidor em toda página/ação;
+- Zod no cliente e no servidor; `safeInternalPath` contra open redirect;
+- Rate limit no login; erros públicos sem detalhe interno;
+- Headers de segurança + CSP com nonce; env validado em runtime;
+- Zero `any`, ESLint com 0 erros/0 avisos.
+
+## Próximos passos
+
+1. **Testes (fase opcional):** Vitest + Testing Library — a arquitetura já
+   injeta repositórios e expõe funções puras;
+2. **Persistência:** adaptadores HTTP/ORM para as portas existentes;
+3. **Gestão de serviços/preços** e unidade (o catálogo hoje é código);
+4. **Revogação de sessão** (denylist ou session id) para tokens roubados;
+5. **Observabilidade:** o `logger` já emite eventos estruturados — ligar a um
+   coletor (OpenTelemetry/Pino).
