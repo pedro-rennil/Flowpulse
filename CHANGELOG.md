@@ -9,7 +9,11 @@ sem depender do `git log` e serve de mapa do boilerplate.
 
 ## [Não publicado]
 
-Nada pendente no momento.
+### Adicionado
+
+| Hash | Commit | Entrega |
+|---|---|---|
+| `d77baaa` | `feat(ui)` | Redesign visual: Archivo + Geist Mono, neutros com cast verde, "pulse do dia" na landing e marca própria em SVG |
 
 ## [0.1.0] — 2026-11-24
 
