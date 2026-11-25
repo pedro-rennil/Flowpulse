@@ -90,7 +90,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
         <div className="overflow-hidden rounded-card border border-border bg-raised">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="border-b border-border bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-fg-muted">
+              <thead className="border-b border-border bg-muted/50 text-left text-xs font-semibold text-fg-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3">Horário</th>
                   <th scope="col" className="px-4 py-3">Cliente</th>
@@ -103,7 +103,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
               <tbody className="divide-y divide-border">
                 {items.map((agendamento) => (
                   <tr key={agendamento.id} className="transition-colors hover:bg-muted/40">
-                    <td className="px-4 py-3 font-medium tabular-nums text-fg">
+                    <td className="px-4 py-3 font-mono font-medium tabular-nums text-fg">
                       {agendamento.horario}
                     </td>
                     <td className="px-4 py-3">
@@ -115,7 +115,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
                     <td className="px-4 py-3 text-fg-muted">
                       {findServico(agendamento.servico).nome}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-fg-muted">
+                    <td className="px-4 py-3 font-mono tabular-nums text-fg-muted">
                       {formatCurrency(agendamento.precoCentavos)}
                     </td>
                     <td className="px-4 py-3">

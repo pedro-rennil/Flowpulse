@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
+import { PulseMark } from "@/components/brand/pulse-mark";
 import { Modal } from "@/components/ui/modal";
 import { NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -34,9 +35,7 @@ export function Topbar({ user, allowedHrefs }: TopbarProps): React.ReactElement 
         </button>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <span className="flex size-7 items-center justify-center rounded-md bg-brand-700 text-white">
-            <Activity aria-hidden="true" className="size-3.5" />
-          </span>
+          <PulseMark className="size-5" />
           <span className="text-sm font-semibold text-fg">{siteConfig.name}</span>
         </div>
 

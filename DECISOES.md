@@ -211,7 +211,8 @@ por viver em página inteira, usa `redirect()` (padrão PRG).
 ## 11. Design system e dark mode
 
 - Tokens em `globals.css` (`--surface`, `--fg`, `--border-input`…) com
-  escala `brand` (teal/petróleo) + neutros zinc; contraste do input em 4.9:1.
+  escala `brand` (petróleo) + neutros com cast verde (porcelana/tinta);
+  contraste do input em 4.9:1. Direção visual completa na §15.
 - **Anti-FOUC:** script inline em `theme-init.tsx` roda antes da hidratação;
   o `ThemeProvider` lê a classe `.dark` via **`useSyncExternalStore`** (store
   externo real, com `emitChange()`) — sem `setState` em efeito (regra
@@ -290,3 +291,42 @@ coberto.
   E2E, não de design.
 - Cobertura de ~44% no conjunto `src/`: concentrada nas regras e no domínio,
   como planejado.
+
+---
+
+## 15. Direção visual (redesign)
+
+**Problema:** a UI seguia os defaults de template — eyebrows em CAIXA ALTA
+rastreada, três grades de cards idênticos, paleta teal/zinc do Tailwind e
+tipografia sem identidade (as variáveis `--font-geist-sans`/`--font-geist-mono`
+referenciadas no CSS nem eram carregadas; o app caía na fonte do sistema).
+
+**Decisões:**
+
+- **Tipografia:** Archivo como família única de texto/display (grotesca com
+  energia de sinalização) e Geist Mono só para dados (horários, valores,
+  métricas). Carregadas via `next/font/google` com variáveis CSS —
+  auto-hospedadas, sem request externo em runtime e compatíveis com
+  `font-src 'self'` da CSP (no build, o CSS sai em arquivo externo — não
+  `<style>` inline — verificado na landing estática).
+- **Cor:** neutros com leve cast verde (porcelana `#f6f7f4` / tinta `#141a16`
+  no claro; `#0c110e` / `#eef2ed` no escuro) e escala `brand` aprofundada
+  para petróleo (700 = `#0b726b`, contraste 5.8:1 com branco). Tokens
+  semânticos e nomes de classe inalterados — o redesign se resolve nos
+  tokens e nas páginas, sem quebrar componentes nem testes.
+- **Motivo estrutural: a folha do dia.** A landing abre com o *pulse do dia* —
+  faixa do expediente (08:00–19:00) com os agendamentos posicionados no
+  tempo (confirmado sólido, pendente tracejado âmbar, concluído acinzentado),
+  réguas horárias em hairline, tooltip no hover e entrada escalonada única
+  (`.animate-rise`, respeitando `prefers-reduced-motion`). No painel, a mesma
+  linguagem: indicadores numa faixa de células separadas por `gap-px` (o
+  número em mono é o herói), listas e tabelas pautadas, horários/valores em
+  mono e cabeçalhos em frase — sem CAIXA ALTA.
+- **Menos chrome:** os eyebrows viraram títulos autoexplicativos; os grids de
+  cards viraram linhas pautadas (problema), folha de especificação `gap-px`
+  (recursos) e checklist (segurança); o CTA final virou faixa de marca de
+  ponta a ponta; a marca passou a ser SVG próprio (`components/brand/
+  pulse-mark.tsx`) em vez de ícone genérico em caixa.
+- **Escopo deliberado:** primitivas (`button`, `badge`, `card`, `modal`…)
+  mantiveram contrato, classes públicas e testes — mudou apresentação, não
+  comportamento.

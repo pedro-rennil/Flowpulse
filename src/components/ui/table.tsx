@@ -32,7 +32,7 @@ export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCel
     <th
       scope="col"
       className={cn(
-        "h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-fg-muted",
+        "h-11 px-4 text-left align-middle text-xs font-semibold text-fg-muted",
         className,
       )}
       {...props}

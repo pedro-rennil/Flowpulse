@@ -24,7 +24,7 @@ export default async function ConfiguracoesPage(): Promise<React.ReactElement> {
       />
 
       <section className="rounded-card border border-border bg-raised p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">Unidade</h2>
+        <h2 className="text-sm font-semibold text-fg-muted">Unidade</h2>
         <dl className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-xs text-fg-subtle">Nome</dt>
@@ -54,13 +54,13 @@ export default async function ConfiguracoesPage(): Promise<React.ReactElement> {
       <section className="rounded-card border border-border bg-raised p-5">
         <div className="flex items-center gap-2">
           <ShieldCheck aria-hidden="true" className="size-4 text-brand-700 dark:text-brand-300" />
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">
+          <h2 className="text-sm font-semibold text-fg-muted">
             Matriz de permissões (RBAC)
           </h2>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-fg-muted">
+            <thead className="border-b border-border text-left text-xs font-semibold text-fg-muted">
               <tr>
                 <th scope="col" className="py-2 pr-4">Permissão</th>
                 {ALL_ROLES.map((role) => (

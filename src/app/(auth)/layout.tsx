@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Activity } from "lucide-react";
+import { PulseMark } from "@/components/brand/pulse-mark";
 import { siteConfig } from "@/config/site";
 
 export default function AuthLayout({ children }: { children: ReactNode }): React.ReactElement {
@@ -8,9 +8,7 @@ export default function AuthLayout({ children }: { children: ReactNode }): React
     <div className="flex min-h-screen flex-col bg-sunken">
       <header className="flex h-16 items-center px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-md p-1">
-          <span className="flex size-8 items-center justify-center rounded-md bg-brand-700 text-white">
-            <Activity aria-hidden="true" className="size-4" />
-          </span>
+          <PulseMark />
           <span className="text-sm font-semibold tracking-tight text-fg">{siteConfig.name}</span>
         </Link>
       </header>

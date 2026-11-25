@@ -72,7 +72,7 @@ export function LoginForm({ next }: LoginFormProps): React.ReactElement {
       </form>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+        <p className="text-xs font-semibold text-fg-muted">
           Contas da demo
         </p>
         <div className="space-y-1.5">

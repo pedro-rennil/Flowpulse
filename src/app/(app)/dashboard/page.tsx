@@ -1,11 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarCheck2,
-  CalendarClock,
-  CircleDollarSign,
-  ClipboardCheck,
-} from "lucide-react";
+import { ArrowRight, CalendarCheck2 } from "lucide-react";
 import { requirePermission } from "@/auth/guards";
 import { toRepositoryContext } from "@/services/ports/context";
 import { getAgendamentoRepository } from "@/services/registry";
@@ -22,19 +16,19 @@ interface MetricCardProps {
   readonly label: string;
   readonly value: string;
   readonly hint: string;
-  readonly icon: React.ReactNode;
 }
 
-function MetricCard({ label, value, hint, icon }: MetricCardProps): React.ReactElement {
+/**
+ * Célula da faixa de indicadores — folha do dia: número em mono é o herói,
+ * sem ícone decorativo. As células separam por hairline (gap-px no grid).
+ */
+function MetricCard({ label, value, hint }: MetricCardProps): React.ReactElement {
   return (
-    <div className="rounded-card border border-border bg-raised p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-fg-muted">{label}</p>
-        <span className="flex size-8 items-center justify-center rounded-md bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-          {icon}
-        </span>
-      </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-fg">{value}</p>
+    <div className="bg-raised p-4 sm:p-5">
+      <p className="text-sm text-fg-muted">{label}</p>
+      <p className="mt-1.5 font-mono text-3xl font-semibold tracking-tight tabular-nums text-fg">
+        {value}
+      </p>
       <p className="mt-1 text-xs text-fg-subtle">{hint}</p>
     </div>
   );
@@ -82,37 +76,33 @@ export default async function DashboardPage(): Promise<React.ReactElement> {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Agendamentos hoje"
           value={String(ativos.length)}
           hint={`${today.length} no total (inclui cancelados)`}
-          icon={<CalendarCheck2 aria-hidden="true" className="size-4" />}
         />
         <MetricCard
           label="A confirmar"
           value={String(pendentes.length)}
           hint="Pendentes aguardando confirmação"
-          icon={<CalendarClock aria-hidden="true" className="size-4" />}
         />
         <MetricCard
           label="Concluídos"
           value={`${concluidos.length}/${ativos.length}`}
           hint="Atendimentos finalizados no dia"
-          icon={<ClipboardCheck aria-hidden="true" className="size-4" />}
         />
         <MetricCard
           label="Faturamento do dia"
           value={formatCurrency(faturamento)}
           hint="Somatório dos serviços concluídos"
-          icon={<CircleDollarSign aria-hidden="true" className="size-4" />}
         />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="space-y-3 lg:col-span-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">
+            <h2 className="text-sm font-semibold text-fg-muted">
               Próximos horários
             </h2>
             <Link href="/agenda">
@@ -133,7 +123,7 @@ export default async function DashboardPage(): Promise<React.ReactElement> {
             <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-raised">
               {proximos.map((agendamento) => (
                 <li key={agendamento.id} className="flex items-center gap-4 px-4 py-3">
-                  <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300">
+                  <span className="w-14 shrink-0 font-mono text-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300">
                     {agendamento.horario}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -152,11 +142,11 @@ export default async function DashboardPage(): Promise<React.ReactElement> {
         </section>
 
         <section className="space-y-3 lg:col-span-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">
+          <h2 className="text-sm font-semibold text-fg-muted">
             Amanhã
           </h2>
           <div className="rounded-card border border-border bg-raised p-4">
-            <p className="text-2xl font-semibold tabular-nums tracking-tight text-fg">
+            <p className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-fg">
               {tomorrowResult.data.total}
             </p>
             <p className="mt-1 text-xs text-fg-subtle">agendamentos marcados para amanhã</p>

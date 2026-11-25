@@ -9,50 +9,51 @@
  * (bg-surface, text-fg, border-border...) — nunca cores soltas.
  */
 :root {
-  --surface: #ffffff;
+  /* Neutros com leve cast verde — porcelana/tinta, não cinza genérico. */
+  --surface: #f6f7f4;
   --raised: #ffffff;
-  --muted: #f4f4f5;
-  --sunken: #fafafa;
-  --fg: #18181b;
-  --fg-muted: #3f3f46;
-  --fg-subtle: #71717a;
-  --border: #e4e4e7;
+  --muted: #e9ece6;
+  --sunken: #f0f2ed;
+  --fg: #141a16;
+  --fg-muted: #46504a;
+  --fg-subtle: #6f7a73;
+  --border: #dde1da;
   /* Borda de controles de form: 4.9:1 sobre superfície clara (WCAG 1.4.11). */
   --border-input: #71717a;
-  --overlay: rgba(24, 24, 27, 0.55);
+  --overlay: rgba(20, 26, 22, 0.55);
 }
 
 .dark {
-  --surface: #09090b;
-  --raised: #18181b;
-  --muted: #18181b;
-  --sunken: #050506;
-  --fg: #fafafa;
-  --fg-muted: #a1a1aa;
-  --fg-subtle: #71717a;
-  --border: #27272a;
-  --border-input: #71717a;
-  --overlay: rgba(0, 0, 0, 0.7);
+  --surface: #0c110e;
+  --raised: #151b17;
+  --muted: #1b221d;
+  --sunken: #080b09;
+  --fg: #eef2ed;
+  --fg-muted: #a3aea6;
+  --fg-subtle: #78837b;
+  --border: #26302a;
+  --border-input: #78837b;
+  --overlay: rgba(8, 11, 9, 0.7);
 }
 
 /* Escala da marca (petróleo/teal) — estática nos dois temas. */
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
+  --color-brand-50: #edfcf8;
+  --color-brand-100: #c9f7ec;
+  --color-brand-200: #97eedb;
+  --color-brand-300: #5edfc7;
+  --color-brand-400: #2bc7ae;
+  --color-brand-500: #13aea0;
+  --color-brand-600: #0b9086;
+  --color-brand-700: #0b726b;
+  --color-brand-800: #0a5a55;
+  --color-brand-900: #084743;
 
-  --text-display: 2.75rem;
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.025em;
+  --text-display: clamp(2.75rem, 6vw, 4.25rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.03em;
 
-  --radius-card: 1rem;
+  --radius-card: 0.75rem;
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 3px 0 rgb(0 0 0 / 0.04);
   --shadow-popover: 0 10px 24px -8px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.08);
 }
@@ -70,7 +71,7 @@
   --color-border-input: var(--border-input);
   --color-overlay: var(--overlay);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -168,5 +169,21 @@
 
   .animate-slide-in-left {
     animation: fp-slide-in-left 200ms ease-out;
+  }
+
+  /* Entrada escalonada do "pulse do dia" na landing (momento único de load). */
+  @keyframes fp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-rise {
+    animation: fp-rise 420ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
   }
 }

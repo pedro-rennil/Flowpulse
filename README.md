@@ -99,7 +99,7 @@ src/
 │  └─ registry.ts       ponto único de escolha das implementações
 ├─ types/domain.ts      domínio puro — sem React, sem I/O
 ├─ lib/                 core (Result, AppError, env, logger), format, hooks
-├─ components/          design system (ui/, layout/, feedback/, theme/)
+├─ components/          design system (ui/, layout/, feedback/, theme/, brand/)
 └─ config/              site + navegação (itens filtrados por permissão)
 ```
 

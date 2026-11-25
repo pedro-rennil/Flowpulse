@@ -29,7 +29,7 @@ export function NavLinks({ items, onNavigate, className }: NavLinksProps): React
             className={cn(
               "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300"
+                ? "relative bg-muted text-fg before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-brand-600 before:content-['']"
                 : "text-fg-muted hover:bg-muted hover:text-fg",
             )}
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity } from "lucide-react";
+import { PulseMark } from "@/components/brand/pulse-mark";
 import { cn } from "@/lib/core/cn";
 import { NavLinks } from "@/components/layout/nav-links";
 import { siteConfig } from "@/config/site";
@@ -29,9 +29,7 @@ export function Sidebar({ allowedHrefs, unidade, className }: SidebarProps): Rea
       )}
     >
       <div className="flex items-center gap-2.5 border-b border-border px-5 py-4">
-        <span className="flex size-8 items-center justify-center rounded-md bg-brand-700 text-white">
-          <Activity aria-hidden="true" className="size-4" />
-        </span>
+        <PulseMark />
         <span className="text-sm font-semibold tracking-tight text-fg">{siteConfig.name}</span>
       </div>
 
