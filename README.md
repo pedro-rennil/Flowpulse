@@ -6,7 +6,8 @@ completo, com decisões documentadas (`DECISOES.md`) e um caminho claro para
 trocar o domínio ou plugá-lo num backend real.
 
 **Stack:** Next.js 16 (App Router + Cache Components) · React 19 · TypeScript
-strict · Tailwind CSS v4 · Zod · jose (JWT) · Server Actions.
+strict · Tailwind CSS v4 · Zod · jose (JWT) · Server Actions · Vitest 5 +
+Testing Library.
 
 ---
 
@@ -51,6 +52,33 @@ automaticamente):
 | `npm run build` | build de produção |
 | `npm run start` | serve o build de produção |
 | `npm run lint` | ESLint (Next 16 não tem mais `next lint`) |
+| `npm test` | suíte Vitest (execução única) |
+| `npm run test:watch` | suíte em modo watch |
+| `npm run test:coverage` | suíte + relatório de cobertura (v8) |
+
+---
+
+## Testes
+
+102 testes automatizados (Vitest 5 + Testing Library), cobrindo as três
+frentes que sustentam o boilerplate:
+
+| Frente | O que é verificado |
+|---|---|
+| **Regras puras** | `Result`/`AppError`, rate limit, open redirect, leitura de query params, datas (inclusive calendário), telefone, moeda, busca sem acento, schemas Zod |
+| **Domínio** | RBAC (matriz por papel), hash/verify de senha com scrypt, repositórios mock: filtros, paginação, conflito de horário, escopo por unidade (anti-IDOR) e cancelamento |
+| **Interface** | Modal acessível (role/aria-modal, Escape, foco preso), badges de status, estados vazios, debounce da busca |
+
+```bash
+npm test              # 102 testes, ~7s
+npm run test:coverage # relatório textual + lcov
+```
+
+**Fronteiras conhecidas:** Server Actions, guards de página e o `proxy.ts`
+dependem do runtime do Next (async Server Components não são suportados pelo
+Vitest — ver guia oficial do Next). Essas partes são cobertas por E2E
+(Playwright) e pela validação manual de produção; o restante fica testado por
+unidade. Detalhes e raciocínio em `DECISOES.md` §13.
 
 ---
 
@@ -132,8 +160,8 @@ com session id no mesmo cookie — `auth/session.ts` é o único ponto a tocar.
 
 ## Próximos passos
 
-1. **Testes (fase opcional):** Vitest + Testing Library — a arquitetura já
-   injeta repositórios e expõe funções puras;
+1. **E2E:** Playwright cobrindo login, RBAC e o fluxo de agenda (as Server
+   Actions e o `proxy.ts` ficam fora do alcance do Vitest);
 2. **Persistência:** adaptadores HTTP/ORM para as portas existentes;
 3. **Gestão de serviços/preços** e unidade (o catálogo hoje é código);
 4. **Revogação de sessão** (denylist ou session id) para tokens roubados;

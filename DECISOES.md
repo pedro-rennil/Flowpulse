@@ -236,12 +236,43 @@ padrão de quem clonar.
 
 ---
 
-## 13. Testes (fase opcional pós-M5)
+## 13. Testes (Vitest 5 + Testing Library)
 
-A arquitetura já é testável: repositórios por injeção (`registry`),
-funções puras (`can`, `isPastSlot`, `safeInternalPath`, schemas) e
-`rateLimit` com `resetRateLimits()`. Vitest + Testing Library ficam para a
-fase opcional acordada com o usuário — não fazem parte do escopo inicial.
+**Decisão:** suíte de 102 testes em 15 arquivos, colocalizados com o código
+(`*.test.ts(x)`), executados em jsdom. Três frentes:
+
+1. **Regras puras** — `Result`/`AppError`, rate limit, `safeInternalPath`,
+   leitura de query params, datas, telefone, moeda, busca e schemas Zod;
+2. **Domínio** — matriz RBAC, hash/verify de senha e os repositórios mock
+   (filtros, paginação, conflito de horário, escopo por unidade, cancelamento);
+3. **Interface** — Modal acessível, badge de status, estado vazio e debounce.
+
+**Arquitetura que pagou:** repositórios por injeção (`registry`), funções
+puras (`can`, `isPastSlot`, `safeInternalPath`) e `MOCK_CONFIG` mutável
+(latência/falha) como seam único de teste — sem `any` e sem mocks hacks.
+
+**Bugs reais encontrados pelos testes (e corrigidos na origem):**
+
+- `2026-02-30` passava na validação de data: o `Date` do JS rola para 02/03.
+  Agora `isValidDateKey` compara a chave com a data devolvida e
+  `dateKeySchema` usa essa validação;
+- o repositório de clientes confiava na normalização do telefone feita pela
+  action — `(11) 98765-4321` e `11987654321` passavam pela checagem de
+  duplicidade. Agora o adapter normaliza (defesa em profundidade);
+- filtro de data da agenda aceitava formatos impossíveis (`2026-13-01`):
+  passou a usar `isValidDateKey`.
+
+**Trade-off / fronteira:** Vitest não suporta async Server Components
+(limite documentado pelo próprio Next). Server Actions, guards de página e
+`proxy.ts` ficam, portanto, fora da suíte de unidade — são E2E/validação
+manual. As páginas são excluídas do relatório de cobertura para não
+distorcer o número; o que não é exercitado aparece como lacuna explícita
+(§14), não como falsa cobertura.
+
+**Cobertura:** ~44% de statements no conjunto `src/` (excluindo páginas e
+proxy). O número reflete que o restante do código é UI de layout e
+Server Actions — o núcleo testável (regras, domínio, repositórios) está
+coberto.
 
 ---
 
@@ -254,3 +285,8 @@ fase opcional acordada com o usuário — não fazem parte do escopo inicial.
   reais, considerar `revalidateTag`.
 - Seed gera ~41 agendamentos fixos; não há UI de gestão de serviços/preços
   (catálogo é código — `SERVICOS`).
+- Server Actions, guards de página e `proxy.ts` não são cobertos por teste de
+  unidade (limite do Vitest com async Server Components — §13): a lacuna é de
+  E2E, não de design.
+- Cobertura de ~44% no conjunto `src/`: concentrada nas regras e no domínio,
+  como planejado.
