@@ -15,6 +15,17 @@ export function toDateKey(date: Date): string {
 }
 
 /**
+ * Data existe no calendário?
+ * O Date do JS rola "2026-02-30" para 02/03 — por isso comparamos a chave
+ * original com a data devolvida, em vez de confiar só no parse.
+ */
+export function isValidDateKey(dateKey: string): boolean {
+  if (!isDateKey(dateKey)) return false;
+  const parsed = parseDateKey(dateKey);
+  return parsed !== null && toDateKey(parsed) === dateKey;
+}
+
+/**
  * Interpreta a chave como data local (meio-dia evita o deslocamento de fuso
  * que transformaria "2026-11-24" em 23/11 em UTC-).
  */

@@ -5,12 +5,22 @@ import { createSeed, type MockDb } from "@/services/mock/seed";
  * Banco mockado em memória (singleton por processo).
  * Substituir por um adapter HTTP/ORM real = trocar este módulo no registry.
  */
-export const MOCK_CONFIG = {
+/**
+ * Configuração do banco mock.
+ * Mutável de propósito: os testes ajustam latência/falha sem repetir os
+ * mecanismos de injeção em cada repositório (seam único de teste).
+ */
+export interface MockConfig {
   /** Latência simulada para exercitar skeletons de forma realista. */
-  latencyMs: 150,
+  latencyMs: number;
   /** 0 = nunca falha. Suba para ~0.3 e recarregue para demo do estado de erro. */
+  failureRate: number;
+}
+
+export const MOCK_CONFIG: MockConfig = {
+  latencyMs: 150,
   failureRate: 0,
-} as const;
+};
 
 let database: MockDb | null = null;
 

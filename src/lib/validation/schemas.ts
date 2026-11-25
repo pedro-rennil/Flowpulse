@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isDateKey } from "@/lib/format/date";
+import { isValidDateKey } from "@/lib/format/date";
 import { normalizePhone } from "@/lib/format/phone";
 
 /** Primitivos Zod compartilhados entre formulários (cliente) e ações (servidor). */
@@ -11,7 +11,7 @@ export const dateKeySchema = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, DATE_KEY_ERROR)
-  .refine(isDateKey, "Data inválida.");
+  .refine(isValidDateKey, "Data inválida.");
 
 export const timeSchema = z
   .string()

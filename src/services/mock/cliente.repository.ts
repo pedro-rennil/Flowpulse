@@ -2,6 +2,7 @@ import "server-only";
 import { AppError } from "@/lib/core/errors";
 import { err, ok, type Result } from "@/lib/core/result";
 import { normalizeSearch } from "@/lib/format/search";
+import { normalizePhone } from "@/lib/format/phone";
 import type { Cliente, Paginated } from "@/types/domain";
 import type {
   ClienteInput,
@@ -80,8 +81,12 @@ export const clienteRepository: ClienteRepository = {
 
     try {
       const db = getMockDb();
+      // Normaliza o telefone no repositório (defesa em profundidade): a action
+      // já valida com Zod, mas o adapter não pode confiar nisso — sem isso,
+      // "(11) 98765-4321" e "11987654321" passariam pela checagem de duplicidade.
+      const telefone = normalizePhone(input.telefone) ?? input.telefone;
       const duplicado = db.clientes.some(
-        (cliente) => cliente.unidade === ctx.unidade && cliente.telefone === input.telefone,
+        (cliente) => cliente.unidade === ctx.unidade && cliente.telefone === telefone,
       );
       if (duplicado) {
         return err(AppError.conflict("Já existe um cliente com este telefone."));
@@ -90,7 +95,7 @@ export const clienteRepository: ClienteRepository = {
       const novo: Cliente = {
         id: `cli-${crypto.randomUUID().slice(0, 8)}`,
         nome: input.nome,
-        telefone: input.telefone,
+        telefone,
         email: input.email ?? null,
         observacao: input.observacao ?? null,
         unidade: ctx.unidade,
@@ -119,11 +124,12 @@ export const clienteRepository: ClienteRepository = {
       const current = index >= 0 ? db.clientes[index] : undefined;
       if (!current || index < 0) return scopeError();
 
+      const telefone = normalizePhone(input.telefone) ?? input.telefone;
       const duplicado = db.clientes.some(
         (cliente) =>
           cliente.id !== id &&
           cliente.unidade === ctx.unidade &&
-          cliente.telefone === input.telefone,
+          cliente.telefone === telefone,
       );
       if (duplicado) {
         return err(AppError.conflict("Já existe um cliente com este telefone."));
@@ -132,7 +138,7 @@ export const clienteRepository: ClienteRepository = {
       const atualizado: Cliente = {
         ...current,
         nome: input.nome,
-        telefone: input.telefone,
+        telefone,
         email: input.email ?? null,
         observacao: input.observacao ?? null,
       };

@@ -3,7 +3,7 @@ import { toRepositoryContext } from "@/services/ports/context";
 import { getClienteRepository } from "@/services/registry";
 import { PageHeader } from "@/components/feedback/page-header";
 import { queryString } from "@/lib/core/query";
-import { isDateKey, toDateKey } from "@/lib/format/date";
+import { isValidDateKey, toDateKey } from "@/lib/format/date";
 import { AgendamentoForm } from "@/features/agenda/agendamento-form";
 
 export default async function NovoAgendamentoPage({
@@ -14,7 +14,7 @@ export default async function NovoAgendamentoPage({
 
   const params = await searchParams;
   const dateRaw = queryString(params.date, 10);
-  const date = dateRaw && isDateKey(dateRaw) ? dateRaw : toDateKey(new Date());
+  const date = dateRaw && isValidDateKey(dateRaw) ? dateRaw : toDateKey(new Date());
 
   const clientesResult = await getClienteRepository().list({ pageSize: 50 }, ctx);
   if (!clientesResult.ok) throw new Error(clientesResult.error.publicMessage);

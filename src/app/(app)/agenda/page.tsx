@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { queryString, queryInt } from "@/lib/core/query";
 import { formatDateLong, toDateKey } from "@/lib/format/date";
 import { formatCurrency } from "@/lib/format/currency";
-import { isDateKey } from "@/lib/format/date";
+import { isValidDateKey } from "@/lib/format/date";
 import { STATUS_AGENDAMENTO, findServico, type StatusAgendamento } from "@/types/domain";
 import { AgendaFilters } from "@/features/agenda/agenda-filters";
 import { StatusBadge } from "@/features/agenda/status-badge";
@@ -23,7 +23,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
 
   const params = await searchParams;
   const dateRaw = queryString(params.date, 10);
-  const date = dateRaw && isDateKey(dateRaw) ? dateRaw : toDateKey(new Date());
+  const date = dateRaw && isValidDateKey(dateRaw) ? dateRaw : toDateKey(new Date());
   const statusRaw = queryString(params.status, 20);
   const status = STATUS_AGENDAMENTO.includes(statusRaw as StatusAgendamento)
     ? (statusRaw as StatusAgendamento)
