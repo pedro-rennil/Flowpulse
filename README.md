@@ -42,7 +42,8 @@ automaticamente):
 | Operador | `operador@flowpulse.dev` | `operador123` | agenda e clientes (escrita) |
 | Visualizador | `viewer@flowpulse.dev` | `visualiza123` | somente leitura |
 
-> Credenciais demo — troque em qualquer uso que não seja local.
+> Credenciais demo apenas para desenvolvimento local. O adapter de autenticação mock é
+> bloqueado em produção; configure um `AuthRepository` real antes de publicar.
 
 ### Scripts
 
@@ -60,7 +61,7 @@ automaticamente):
 
 ## Testes
 
-102 testes automatizados (Vitest 5 + Testing Library), cobrindo as três
+106 testes automatizados (Vitest 5 + Testing Library), cobrindo as três
 frentes que sustentam o boilerplate:
 
 | Frente | O que é verificado |
@@ -70,7 +71,7 @@ frentes que sustentam o boilerplate:
 | **Interface** | Modal acessível (role/aria-modal, Escape, foco preso), badges de status, estados vazios, debounce da busca |
 
 ```bash
-npm test              # 102 testes, ~7s
+npm test              # 106 testes, ~7s
 npm run test:coverage # relatório textual + lcov
 ```
 
@@ -143,6 +144,7 @@ com session id no mesmo cookie — `auth/session.ts` é o único ponto a tocar.
 ### Antes de publicar
 
 - Gere um `JWT_SECRET` novo (comando no `.env.example`);
+- Substitua o adapter de autenticação mock por um `AuthRepository` real; o mock falha fechado em produção;
 - Revise a CSP da landing (§6.2 do `DECISOES.md`);
 - Suba `MOCK_CONFIG.failureRate`/`latencyMs` para demonstrar estados de erro;
 - `npm run build && npm run start` — verifique os headers de segurança.
@@ -154,7 +156,7 @@ com session id no mesmo cookie — `auth/session.ts` é o único ponto a tocar.
 - Sessão JWT httpOnly + SameSite + issuer/audience validados; senhas scrypt;
 - RBAC em 3 papéis, verificado no servidor em toda página/ação;
 - Zod no cliente e no servidor; `safeInternalPath` contra open redirect;
-- Rate limit no login; erros públicos sem detalhe interno;
+- Rate limit no login por conta (sem confiar em `x-forwarded-for`); erros públicos sem detalhe interno;
 - Headers de segurança + CSP com nonce; env validado em runtime;
 - Zero `any`, ESLint com 0 erros/0 avisos.
 

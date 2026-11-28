@@ -78,6 +78,10 @@ roubado vale até expirar). Mitigação: TTL curto (8h) + cookie httpOnly
 (inacessível a JS/XSS). Em produção com backend real, trocar por session id
 ou adicionar denylist — ver "Próximos passos".
 
+As contas demo e seu preenchimento automático existem apenas fora de
+produção. O registry recusa o repositório de autenticação mock em produção;
+é necessário configurar um `AuthRepository` real antes de publicar.
+
 **Timing-safe:** o login compara a senha sempre (inclusive quando o e-mail não
 existe), usando um hash dummy — não vaza existência de conta por medição de
 tempo.
@@ -117,7 +121,9 @@ importam `config/nav` do lado do cliente. Funções nunca cruzam a fronteira RSC
    camada). `notFound()` em ID inexistente **ou de outra unidade** — resposta
    idêntica, sem vazar existência (defesa anti-IDOR).
 4. **Validação Zod** no cliente (UX) e **no servidor (autoritativa)**.
-5. **Rate limit** no login (5/min por IP, janela deslizante em memória).
+5. **Rate limit** no login (5/min por conta, janela fixa em memória),
+   sem confiar no `x-forwarded-for` controlado pelo cliente. Buckets têm limite
+   de capacidade e novas chaves falham fechadas quando esse limite é atingido.
    **Trade-off:** single-instance; em produção distribuída, Redis/Upstash
    mantendo a mesma assinatura de `rateLimit()`.
 6. **Open redirect:** `safeInternalPath()` valida `?next=` (só caminho
@@ -239,7 +245,7 @@ padrão de quem clonar.
 
 ## 13. Testes (Vitest 5 + Testing Library)
 
-**Decisão:** suíte de 102 testes em 15 arquivos, colocalizados com o código
+**Decisão:** suíte de 106 testes em 16 arquivos, colocalizados com o código
 (`*.test.ts(x)`), executados em jsdom. Três frentes:
 
 1. **Regras puras** — `Result`/`AppError`, rate limit, `safeInternalPath`,
@@ -261,7 +267,12 @@ puras (`can`, `isPastSlot`, `safeInternalPath`) e `MOCK_CONFIG` mutável
   action — `(11) 98765-4321` e `11987654321` passavam pela checagem de
   duplicidade. Agora o adapter normaliza (defesa em profundidade);
 - filtro de data da agenda aceitava formatos impossíveis (`2026-13-01`):
-  passou a usar `isValidDateKey`.
+  passou a usar `isValidDateKey`;
+- a busca de clientes por nome **não filtrava nada**: o ramo de telefone usava
+  `telefone.includes(q.replace(/\D/g, ""))` e, sem dígitos na consulta,
+  `includes("")` é sempre verdadeiro — qualquer termo devolvia a lista inteira
+  (o teste antigo não pedia o total, então passava; hoje o teste exige
+  `total === 1`).
 
 **Trade-off / fronteira:** Vitest não suporta async Server Components
 (limite documentado pelo próprio Next). Server Actions, guards de página e
@@ -270,7 +281,7 @@ manual. As páginas são excluídas do relatório de cobertura para não
 distorcer o número; o que não é exercitado aparece como lacuna explícita
 (§14), não como falsa cobertura.
 
-**Cobertura:** ~44% de statements no conjunto `src/` (excluindo páginas e
+**Cobertura:** ~46% de statements no conjunto `src/` (excluindo páginas e
 proxy). O número reflete que o restante do código é UI de layout e
 Server Actions — o núcleo testável (regras, domínio, repositórios) está
 coberto.
@@ -279,7 +290,8 @@ coberto.
 
 ## 14. Limitações conhecidas
 
-- Dados em memória (sem persistência) e rate limit single-instance.
+- Dados em memória (sem persistência), rate limit single-instance e ausência de
+  adapter real de autenticação (o mock é bloqueado em produção).
 - CSP da landing usa `unsafe-inline` (ver §6.2).
 - Sem revogação de token antes da expiração (ver §4).
 - `revalidatePath` nas actions de clientes refaz o cache de rota; com dados
@@ -289,7 +301,7 @@ coberto.
 - Server Actions, guards de página e `proxy.ts` não são cobertos por teste de
   unidade (limite do Vitest com async Server Components — §13): a lacuna é de
   E2E, não de design.
-- Cobertura de ~44% no conjunto `src/`: concentrada nas regras e no domínio,
+- Cobertura de ~46% no conjunto `src/`: concentrada nas regras e no domínio,
   como planejado.
 
 ---
