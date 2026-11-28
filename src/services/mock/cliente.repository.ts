@@ -46,9 +46,12 @@ export const clienteRepository: ClienteRepository = {
         .filter((cliente) => {
           if (cliente.unidade !== ctx.unidade) return false;
           if (!q) return true;
+          const digitos = q.replace(/\D/g, "");
           return (
             normalizeSearch(cliente.nome).includes(q) ||
-            cliente.telefone.includes(q.replace(/\D/g, ""))
+            // Sem a checagem de dígitos, `includes("")` seria sempre verdadeiro
+            // e toda consulta sem número devolveria a lista inteira.
+            (digitos.length > 0 && cliente.telefone.includes(digitos))
           );
         })
         .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
