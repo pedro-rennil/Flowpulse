@@ -4,6 +4,7 @@ import { ALL_ROLES, ROLE_LABELS, permissionsFor, type Permission } from "@/auth/
 import { PageHeader } from "@/components/feedback/page-header";
 import { Badge } from "@/components/ui/badge";
 import { UNIDADE_PADRAO } from "@/services/mock/seed";
+import { EXPEDIENTE } from "@/types/domain";
 
 const PERMISSION_LABELS: Record<Permission, string> = {
   "agenda:read": "Ver agenda",
@@ -38,7 +39,9 @@ export default async function ConfiguracoesPage(): Promise<React.ReactElement> {
           </div>
           <div>
             <dt className="text-xs text-fg-subtle">Horário de funcionamento</dt>
-            <dd className="mt-0.5 font-medium text-fg">09:00 – 19:00 (seg a sáb)</dd>
+            <dd className="mt-0.5 font-medium text-fg">
+              {EXPEDIENTE.inicio} – {EXPEDIENTE.fim} (seg a sáb)
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-fg-subtle">Fuso horário</dt>

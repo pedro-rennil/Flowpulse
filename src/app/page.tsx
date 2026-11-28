@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PulseMark } from "@/components/brand/pulse-mark";
 import { siteConfig } from "@/config/site";
+import { EXPEDIENTE } from "@/types/domain";
 
 const pains = [
   {
@@ -101,8 +102,8 @@ const stack = [
 
 /* --- Prévia da agenda do dia (o "pulse" da marca) --- */
 
-const OPEN_MIN = 8 * 60;
-const CLOSE_MIN = 19 * 60;
+const OPEN_MIN = toMinutes(EXPEDIENTE.inicio);
+const CLOSE_MIN = toMinutes(EXPEDIENTE.fim);
 const SPAN_MIN = CLOSE_MIN - OPEN_MIN;
 
 interface DaySlot {
@@ -149,8 +150,11 @@ function positionPct(min: number): number {
 }
 
 /** Réguas de hora (hairlines) + rótulos pares — escala linear do expediente. */
-const HOUR_TICKS = Array.from({ length: 12 }, (_, i) => 8 + i);
-const HOUR_LABELS = [8, 10, 12, 14, 16, 18];
+const HOUR_TICKS = Array.from(
+  { length: CLOSE_MIN / 60 - OPEN_MIN / 60 + 1 },
+  (_, index) => OPEN_MIN / 60 + index,
+);
+const HOUR_LABELS = HOUR_TICKS.filter((hour) => hour % 2 === 0 && hour < CLOSE_MIN / 60);
 
 const LEGEND = [
   { label: "Concluído", className: "border border-border bg-muted" },
@@ -175,7 +179,9 @@ function DayPulse(): React.ReactElement {
       <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
         <div>
           <p className="text-sm font-semibold">Terça, 24 de novembro</p>
-          <p className="text-xs text-fg-muted">Barbearia Centro · 08:00 às 19:00</p>
+          <p className="text-xs text-fg-muted">
+            Barbearia Centro · {EXPEDIENTE.inicio} às {EXPEDIENTE.fim}
+          </p>
         </div>
         <p className="font-mono text-xs text-fg-muted">
           {daySlots.length} horários · {pendentes} a confirmar · {concluidos} concluído
@@ -246,7 +252,9 @@ function DayPulse(): React.ReactElement {
             </li>
           ))}
         </ul>
-        <p className="font-mono text-[11px] text-fg-subtle">08:00 — 19:00</p>
+        <p className="font-mono text-[11px] text-fg-subtle">
+          {EXPEDIENTE.inicio} — {EXPEDIENTE.fim}
+        </p>
       </div>
     </figure>
   );
