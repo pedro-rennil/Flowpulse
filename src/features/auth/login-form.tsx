@@ -71,27 +71,27 @@ export function LoginForm({ next }: LoginFormProps): React.ReactElement {
         </Button>
       </form>
 
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-fg-muted">
-          Contas da demo
-        </p>
-        <div className="space-y-1.5">
-          {DEMO_ACCOUNTS.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              onClick={() => fillDemo(account)}
-              className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2 text-left transition-colors hover:bg-muted"
-            >
-              <span className="text-xs font-medium text-fg">{account.label}</span>
-              <span className="truncate text-xs text-fg-muted">{account.email}</span>
-            </button>
-          ))}
+      {process.env.NODE_ENV !== "production" ? (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-fg-muted">Contas da demo</p>
+          <div className="space-y-1.5">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => fillDemo(account)}
+                className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2 text-left transition-colors hover:bg-muted"
+              >
+                <span className="text-xs font-medium text-fg">{account.label}</span>
+                <span className="truncate text-xs text-fg-muted">{account.email}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-fg-subtle">
+            Clique em uma conta para preencher o formulário automaticamente.
+          </p>
         </div>
-        <p className="text-xs text-fg-subtle">
-          Clique em uma conta para preencher o formulário automaticamente.
-        </p>
-      </div>
+      ) : null}
     </div>
   );
 }

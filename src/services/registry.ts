@@ -20,5 +20,8 @@ export function getClienteRepository(): ClienteRepository {
 }
 
 export function getAuthRepository(): AuthRepository {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("O repositório de autenticação mock não pode ser usado em produção.");
+  }
   return authRepository;
 }
