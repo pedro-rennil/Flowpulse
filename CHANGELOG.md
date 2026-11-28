@@ -14,6 +14,25 @@ sem depender do `git log` e serve de mapa do boilerplate.
 | Hash | Commit | Entrega |
 |---|---|---|
 | `d77baaa` | `feat(ui)` | Redesign visual: Archivo + Geist Mono, neutros com cast verde, "pulse do dia" na landing e marca própria em SVG |
+| `e37b09d` | `feat(auth)` | Rate limit por conta (sem confiar em `x-forwarded-for`) com capacidade máxima de buckets |
+| `53488d4` | `feat(auth)` | Adapter mock de autenticação bloqueado em produção e contas demo ocultas do login |
+| `6fdf038` | `feat(agenda)` | Expediente `EXPEDIENTE` (08:00–19:00, fechamento inclusivo) validado no schema — horários fora da janela são rejeitados |
+| `d863281` | `feat(ui)` | Landing e Configurações leem o expediente da constante única (acaba a contradição 08:00 × 09:00) |
+
+### Corrigido
+
+| Hash | Commit | Entrega |
+|---|---|---|
+| `b02c3b0` | `fix(clientes)` | Busca por nome não filtrava nada: `includes("")` no ramo de telefone devolvia a lista inteira |
+
+### Testado
+
+| Hash | Commit | Entrega |
+|---|---|---|
+| `d58bf2a` · `7bff29e` | `test(agenda)` · `test(clientes)` | Fixture adversária, totais exatos, conflito na edição de agendamento e duplicidade de telefone na edição |
+| `5528c90` · `1f52b64` | `test(repos)` · `test(agenda)` | Paginação com clamp/página além do total, duplicidade por tenant e regra de horário passado na action |
+| `2d6707c` · `6c5cab9` | `test(auth)` · `test(core)` | JWT (issuer/audience/exp), guards `requirePermission`, rate limit por conta no login e guardas de rota + headers do proxy |
+| `a2c09ca` | `docs` | Suíte a 143 testes em 21 arquivos, cobertura ~54% |
 
 ## [0.1.0] — 2026-11-24
 
