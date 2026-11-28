@@ -124,6 +124,27 @@ describe("agendamentoRepository.list", () => {
     if (pagina2.ok) expect(pagina2.data.items.length).toBe(2);
   });
 
+  it("limita o pageSize ao teto e trata página além do total", async () => {
+    const semPaginacao = await agendamentoRepository.list({ date: DATA_A, pageSize: 999 }, ctx);
+    expect(semPaginacao.ok).toBe(true);
+    if (semPaginacao.ok) {
+      expect(semPaginacao.data.pageSize).toBe(50); // teto aplicado
+      expect(semPaginacao.data.items.length).toBe(4); // abaixo do teto, nada cortado
+    }
+
+    const alem = await agendamentoRepository.list({ date: DATA_A, pageSize: 2, page: 99 }, ctx);
+    expect(alem.ok).toBe(true);
+    if (alem.ok) {
+      expect(alem.data.items).toHaveLength(0);
+      expect(alem.data.total).toBe(4); // o total segue descrevendo o conjunto
+      expect(alem.data.page).toBe(99);
+    }
+
+    const zero = await agendamentoRepository.list({ date: DATA_A, page: 0 }, ctx);
+    expect(zero.ok).toBe(true);
+    if (zero.ok) expect(zero.data.page).toBe(1); // página 0 vira 1
+  });
+
   it("não devolve registros de outra unidade", async () => {
     const result = await agendamentoRepository.list({}, outroTenant);
     expect(result.ok).toBe(true);

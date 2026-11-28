@@ -76,6 +76,27 @@ describe("clienteRepository.list", () => {
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.data.total).toBe(0);
   });
+
+  it("limita o pageSize ao teto e trata página além do total", async () => {
+    const semPaginacao = await clienteRepository.list({ pageSize: 999 }, ctx);
+    expect(semPaginacao.ok).toBe(true);
+    if (semPaginacao.ok) {
+      expect(semPaginacao.data.pageSize).toBe(50); // teto aplicado
+      expect(semPaginacao.data.items.length).toBe(14); // abaixo do teto, nada cortado
+    }
+
+    const alem = await clienteRepository.list({ pageSize: 5, page: 99 }, ctx);
+    expect(alem.ok).toBe(true);
+    if (alem.ok) {
+      expect(alem.data.items).toHaveLength(0); // vazio, mas coerente
+      expect(alem.data.total).toBe(14); // o total segue descrevendo o conjunto
+      expect(alem.data.page).toBe(99);
+    }
+
+    const zero = await clienteRepository.list({ page: 0 }, ctx);
+    expect(zero.ok).toBe(true);
+    if (zero.ok) expect(zero.data.page).toBe(1); // página 0 vira 1
+  });
 });
 
 describe("clienteRepository.create", () => {
@@ -111,6 +132,22 @@ describe("clienteRepository.create", () => {
 
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.code).toBe("CONFLICT");
+  });
+
+  it("permite o mesmo telefone em outra unidade", async () => {
+    // A duplicidade é por tenant: outro mesmo número não pode bloquear cadastro.
+    const result = await clienteRepository.create(
+      {
+        nome: "Cliente de Outra Unidade",
+        telefone: "11987654321", // mesmo da Camila, mas unidade diferente
+        email: null,
+        observacao: null,
+      },
+      outroTenant,
+    );
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.unidade).toBe(outroTenant.unidade);
   });
 });
 
