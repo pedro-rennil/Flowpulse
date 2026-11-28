@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Rate limit por chave (ex.: IP no login) — janela deslizante em memória.
+ * Rate limit por chave (ex.: conta no login) — janela fixa em memória.
  * Adequado para demo/single-instance; em produção distribuída, trocar por
  * Redis/Upstash mantendo esta mesma assinatura (ver DECISOES.md).
  */
@@ -32,22 +32,32 @@ function pruneExpiredBuckets(now: number): void {
 
 export function rateLimit(key: string, options: RateLimitOptions): RateLimitResult {
   const now = Date.now();
-  pruneExpiredBuckets(now);
-
   const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + options.windowMs });
+  if (bucket && bucket.resetAt > now) {
+    if (bucket.count >= options.limit) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+      };
+    }
+
+    bucket.count += 1;
     return { allowed: true, retryAfterSeconds: 0 };
   }
 
-  if (bucket.count >= options.limit) {
+  pruneExpiredBuckets(now);
+  if (buckets.size >= MAX_BUCKETS) {
+    let earliestResetAt = Number.POSITIVE_INFINITY;
+    for (const activeBucket of buckets.values()) {
+      earliestResetAt = Math.min(earliestResetAt, activeBucket.resetAt);
+    }
     return {
       allowed: false,
-      retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+      retryAfterSeconds: Math.max(1, Math.ceil((earliestResetAt - now) / 1000)),
     };
   }
 
-  bucket.count += 1;
+  buckets.set(key, { count: 1, resetAt: now + options.windowMs });
   return { allowed: true, retryAfterSeconds: 0 };
 }
 

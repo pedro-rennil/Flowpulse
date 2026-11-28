@@ -41,4 +41,15 @@ describe("rateLimit", () => {
     vi.advanceTimersByTime(1_001);
     expect(rateLimit("login:1.1.1.1", options).allowed).toBe(true);
   });
+
+  it("recusa chaves novas quando o limite de buckets é atingido", () => {
+    const options = { limit: 1, windowMs: 60_000 };
+    for (let index = 0; index < 10_000; index += 1) {
+      expect(rateLimit(`login:${index}`, options).allowed).toBe(true);
+    }
+
+    const overflow = rateLimit("login:overflow", options);
+    expect(overflow.allowed).toBe(false);
+    expect(overflow.retryAfterSeconds).toBeGreaterThan(0);
+  });
 });

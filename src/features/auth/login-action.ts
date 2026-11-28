@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { hashPassword, verifyPassword } from "@/auth/passwords";
 import { createSession } from "@/auth/session";
 import { logger } from "@/lib/core/logger";
 import { rateLimit } from "@/lib/core/rate-limit";
+import { normalizeSearch } from "@/lib/format/search";
 import { safeInternalPath } from "@/lib/core/safe-redirect";
 import { getAuthRepository } from "@/services/registry";
 import { loginSchema } from "@/features/auth/schema";
@@ -49,12 +49,11 @@ export async function loginAction(
     return { fieldErrors, formError: "Revise os campos destacados." };
   }
 
-  // Rate limit por IP (janela deslizante em memória — ver DECISOES.md).
-  const requestHeaders = await headers();
-  const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const limit = rateLimit(`login:${ip}`, RATE_LIMIT_OPTIONS);
+  // Limita por conta, sem confiar em x-forwarded-for enviado pelo cliente.
+  const accountKey = normalizeSearch(parsed.data.email);
+  const limit = rateLimit(`login:${accountKey}`, RATE_LIMIT_OPTIONS);
   if (!limit.allowed) {
-    logger.warn("login_rate_limited", { ip });
+    logger.warn("login_rate_limited");
     return {
       formError: `Muitas tentativas de acesso. Tente novamente em ${limit.retryAfterSeconds}s.`,
     };
