@@ -31,6 +31,22 @@ export function findServico(id: ServicoId): ServicoDef {
   return servico;
 }
 
+/**
+ * Expediente do estabelecimento — fonte única de validação e exibição
+ * (landing e Configurações leem daqui; não repetir horários em texto solto).
+ * O fechamento é inclusivo: 19:00 é um horário válido de início.
+ */
+export const EXPEDIENTE = { inicio: "08:00", fim: "19:00" } as const;
+
+/**
+ * Horário de início dentro do expediente. Assume HH:MM já validado
+ * (`timeSchema` cuida do formato) e usa comparação lexicográfica,
+ * que é correta para horas com zero à esquerda.
+ */
+export function isDentroDoExpediente(horario: string): boolean {
+  return horario >= EXPEDIENTE.inicio && horario <= EXPEDIENTE.fim;
+}
+
 export interface Cliente {
   readonly id: string;
   readonly nome: string;

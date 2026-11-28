@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loginSchema } from "@/features/auth/schema";
 import { agendamentoSchema } from "@/features/agenda/schema";
 import { clienteSchema } from "@/features/clientes/schema";
+import { TIME_ERROR } from "@/lib/validation/schemas";
 
 describe("loginSchema", () => {
   it("aceita credenciais válidas", () => {
@@ -48,6 +49,29 @@ describe("agendamentoSchema", () => {
 
   it("rejeita horário inválido", () => {
     expect(agendamentoSchema.safeParse({ ...base, horario: "25:00" }).success).toBe(false);
+  });
+
+  it("aceita horários do expediente (abertura e fechamento inclusos)", () => {
+    expect(agendamentoSchema.safeParse({ ...base, horario: "08:00" }).success).toBe(true);
+    expect(agendamentoSchema.safeParse({ ...base, horario: "12:30" }).success).toBe(true);
+    expect(agendamentoSchema.safeParse({ ...base, horario: "19:00" }).success).toBe(true);
+  });
+
+  it("rejeita horário fora do expediente, inclusive na madrugada", () => {
+    for (const horario of ["03:00", "07:59", "19:01", "23:45"]) {
+      expect(agendamentoSchema.safeParse({ ...base, horario }).success).toBe(false);
+    }
+    // Vale para qualquer status: nem para "concluído" um horário fora do expediente é válido.
+    expect(
+      agendamentoSchema.safeParse({ ...base, status: "concluido", horario: "03:00" }).success,
+    ).toBe(false);
+  });
+
+  it("mantém a mensagem de formato quando o horário é malformado", () => {
+    const parsed = agendamentoSchema.safeParse({ ...base, horario: "9:00" });
+    expect(parsed.success).toBe(false);
+    // O refine do expediente não pode mascarar o erro de formato do timeSchema.
+    if (!parsed.success) expect(parsed.error.issues[0]?.message).toBe(TIME_ERROR);
   });
 
   it("exige cliente", () => {

@@ -7,16 +7,15 @@ import { normalizePhone } from "@/lib/format/phone";
 export const DATE_KEY_ERROR = "Use o formato AAAA-MM-DD.";
 export const TIME_ERROR = "Use o formato HH:MM.";
 
+export const HORARIO_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export const dateKeySchema = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, DATE_KEY_ERROR)
   .refine(isValidDateKey, "Data inválida.");
 
-export const timeSchema = z
-  .string()
-  .trim()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, TIME_ERROR);
+export const timeSchema = z.string().trim().regex(HORARIO_PATTERN, TIME_ERROR);
 
 export const telefoneSchema = z
   .string()
