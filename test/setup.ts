@@ -10,16 +10,19 @@ import { afterEach, beforeAll, vi } from "vitest";
  * - cleanup: desmonta a árvore renderizada entre testes (isolamento).
  */
 beforeAll(() => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
+  // jsdom não tem matchMedia; testes em ambiente `node` pulam este trecho.
+  if (typeof window !== "undefined") {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+  }
 
   process.env.JWT_SECRET ??=
     "test-only-secret-0000000000000000000000000000000000000000";
