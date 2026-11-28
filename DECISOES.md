@@ -245,14 +245,19 @@ padrão de quem clonar.
 
 ## 13. Testes (Vitest 5 + Testing Library)
 
-**Decisão:** suíte de 106 testes em 16 arquivos, colocalizados com o código
-(`*.test.ts(x)`), executados em jsdom. Três frentes:
+**Decisão:** suíte de 143 testes em 21 arquivos, colocalizados com o código
+(`*.test.ts(x)`), executados em jsdom. Quatro frentes:
 
 1. **Regras puras** — `Result`/`AppError`, rate limit, `safeInternalPath`,
-   leitura de query params, datas, telefone, moeda, busca e schemas Zod;
+   leitura de query params, datas, telefone, moeda, busca e schemas Zod
+   (incluindo o expediente);
 2. **Domínio** — matriz RBAC, hash/verify de senha e os repositórios mock
-   (filtros, paginação, conflito de horário, escopo por unidade, cancelamento);
-3. **Interface** — Modal acessível, badge de status, estado vazio e debounce.
+   (filtros, paginação, conflito de horário, escopo por unidade, cancelamento,
+   duplicidade por tenant e clamp de página);
+3. **Servidor** — JWT (assinatura, issuer/audience, expiração e payload),
+   guards `requirePermission`, rate limit por conta no login, regra de horário
+   passado na `saveAgendamentoAction` e `proxy` (guardas de rota + headers);
+4. **Interface** — Modal acessível, badge de status, estado vazio e debounce.
 
 **Arquitetura que pagou:** repositórios por injeção (`registry`), funções
 puras (`can`, `isPastSlot`, `safeInternalPath`) e `MOCK_CONFIG` mutável
@@ -274,17 +279,19 @@ puras (`can`, `isPastSlot`, `safeInternalPath`) e `MOCK_CONFIG` mutável
   (o teste antigo não pedia o total, então passava; hoje o teste exige
   `total === 1`).
 
-**Trade-off / fronteira:** Vitest não suporta async Server Components
-(limite documentado pelo próprio Next). Server Actions, guards de página e
-`proxy.ts` ficam, portanto, fora da suíte de unidade — são E2E/validação
-manual. As páginas são excluídas do relatório de cobertura para não
-distorcer o número; o que não é exercitado aparece como lacuna explícita
-(§14), não como falsa cobertura.
+**Trade-off / fronteira:** async Server Components (páginas) não são
+suportados pelo Vitest (limite documentado pelo próprio Next). Server Actions,
+guards e `proxy` **são** testados por unidade, mas com seams — mocks de
+`guards`/`registry`/`navigation` — porque o `redirect()` real e os cookies do
+Next só existem no runtime. O que depende do navegador inteiro (render das
+páginas, cookies reais, fluxo completo) continua sendo E2E/validação manual.
+As páginas são excluídas do relatório de cobertura para não distorcer o
+número; o que não é exercitado aparece como lacuna explícita (§14), não como
+falsa cobertura.
 
-**Cobertura:** ~46% de statements no conjunto `src/` (excluindo páginas e
-proxy). O número reflete que o restante do código é UI de layout e
-Server Actions — o núcleo testável (regras, domínio, repositórios) está
-coberto.
+**Cobertura:** ~54% de statements no conjunto `src/` (excluindo páginas). O
+número reflete que o restante do código é UI de layout e o cerne testável
+(regras, domínio, repositórios, auth e borda) está coberto.
 
 ---
 
@@ -298,10 +305,10 @@ coberto.
   reais, considerar `revalidateTag`.
 - Seed gera ~41 agendamentos fixos; não há UI de gestão de serviços/preços
   (catálogo é código — `SERVICOS`).
-- Server Actions, guards de página e `proxy.ts` não são cobertos por teste de
-  unidade (limite do Vitest com async Server Components — §13): a lacuna é de
-  E2E, não de design.
-- Cobertura de ~46% no conjunto `src/`: concentrada nas regras e no domínio,
+- Async Server Components (páginas) não são cobertos por teste de unidade
+  (limite do Vitest — §13); Server Actions, guards e `proxy` são testados
+  com mocks dos vizinhos. A lacuna restante é de E2E, não de design.
+- Cobertura de ~54% no conjunto `src/`: concentrada nas regras e no domínio,
   como planejado.
 
 ---

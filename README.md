@@ -61,25 +61,27 @@ automaticamente):
 
 ## Testes
 
-106 testes automatizados (Vitest 5 + Testing Library), cobrindo as três
+143 testes automatizados (Vitest 5 + Testing Library), cobrindo as quatro
 frentes que sustentam o boilerplate:
 
 | Frente | O que é verificado |
 |---|---|
-| **Regras puras** | `Result`/`AppError`, rate limit, open redirect, leitura de query params, datas (inclusive calendário), telefone, moeda, busca sem acento, schemas Zod |
+| **Regras puras** | `Result`/`AppError`, rate limit, open redirect, leitura de query params, datas (inclusive calendário), telefone, moeda, busca sem acento, schemas Zod (inclusive expediente) |
 | **Domínio** | RBAC (matriz por papel), hash/verify de senha com scrypt, repositórios mock: filtros, paginação, conflito de horário, escopo por unidade (anti-IDOR) e cancelamento |
+| **Servidor** | JWT (assinatura, issuer/audience, expiração, payload), guards `requirePermission`, rate limit por conta no login, regra de horário passado na action e `proxy` (guardas de rota + headers de segurança) |
 | **Interface** | Modal acessível (role/aria-modal, Escape, foco preso), badges de status, estados vazios, debounce da busca |
 
 ```bash
-npm test              # 106 testes, ~7s
+npm test              # 143 testes, ~8s
 npm run test:coverage # relatório textual + lcov
 ```
 
-**Fronteiras conhecidas:** Server Actions, guards de página e o `proxy.ts`
-dependem do runtime do Next (async Server Components não são suportados pelo
-Vitest — ver guia oficial do Next). Essas partes são cobertas por E2E
-(Playwright) e pela validação manual de produção; o restante fica testado por
-unidade. Detalhes e raciocínio em `DECISOES.md` §13.
+**Fronteiras conhecidas:** async Server Components (páginas) dependem do
+runtime do Next e não são suportados pelo Vitest — ver guia oficial do Next.
+Server Actions, guards e o `proxy` são testados por unidade com mocks dos
+vizinhos (injeção via `registry`/`vi.mock`); o fluxo completo no navegador é
+coberto por E2E (Playwright) e pela validação manual de produção. Detalhes e
+raciocínio em `DECISOES.md` §13.
 
 ---
 
